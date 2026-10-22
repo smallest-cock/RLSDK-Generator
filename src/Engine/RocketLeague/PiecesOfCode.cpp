@@ -1249,7 +1249,7 @@ public:
 	const std::string FScriptDelegate_Struct = R"---(struct FScriptDelegate
 {
 	class UObject* Object;
-	uint8_t        padding[0x10];
+	uint8_t        padding[0x18];
 };
 )---";
 

@@ -596,7 +596,7 @@ public:
 #endif
 	// clang-format on
 public:
-	FNameEntry() : Flags{0}, Index{-1}, Name{0}, UnknownData00{0} {}
+	FNameEntry() : Flags{ 0 }, Index{ -1 }, Name{ 0 }, UnknownData00{ 0 } {}
 	~FNameEntry() {}
 
 public:
@@ -846,10 +846,10 @@ public:
 };
 
 // FScriptDelegate [THIS STRUCT CAN BE GAME SPECIFIC]
-// (0x0000 - 0x000C)
+// (0x0000 - 0x0014)
 struct FScriptDelegate {
 	class UObject *Object;        // 0x0000 (0x08)
-	uint8_t        padding[0x10]; // 0x0008 (0x10)
+	uint8_t        padding[0x18]; // 0x0008 (0x18)
 };
 
 // FQWord
