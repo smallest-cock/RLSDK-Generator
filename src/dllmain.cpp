@@ -2426,7 +2426,7 @@ public:
 )---",
 			    GConfig::UsingConstants()
 			        ? std::format("reinterpret_cast<UClass*>(UObject::GObjObjects()->at({}))", GCache::GetConstant(unrealObj).first)
-			        : std::format("UObject::FindClass(\"{}\")", unrealObj.FullName));
+					: std::format("UObject::FindClass(\"{}\")", unrealObj.FullName));
 
 			if (uClass == UObject::StaticClass())
 				classStream << PiecesOfCode::UObject_FunctionDescriptions;
@@ -2857,7 +2857,7 @@ namespace FunctionGenerator {
 					    functionObj.ValidName,
 					    GConfig::UsingConstants() ? std::format("reinterpret_cast<UFunction*>(UObject::GObjObjects()->at({})",
 					                                    GCache::GetConstant(unrealObj).first)
-					                              : std::format("UFunction::FindFunction(\"{}\")", functionObj.FullName));
+						                          : std::format("UFunction::FindFunction(\"{}\")", functionObj.FullName));
 
 					codeStream << "\t" << classNameCPP << "_";
 
@@ -3680,32 +3680,12 @@ namespace Generator {
 	}
 } // namespace Generator
 
-// custom lil addon
-namespace FormattedDate {
-	std::string GetFormattedDate() {
-		static std::string formattedDate;
-
-		if (formattedDate.empty()) {
-			auto local    = std::chrono::zoned_time{ std::chrono::current_zone(), std::chrono::system_clock::now() };
-			formattedDate = std::format("{:%m-%d-%Y  %I_%M_%p}", local);
-		}
-
-		return formattedDate;
-	}
-
-	std::string ReplaceSpacesWithUnderscores(const std::string &input) {
-		std::string result = input;
-		for (char &c : result) {
-			if (c == ' ')
-				c = '_';
-		}
-		return result;
-	}
-} // namespace FormattedDate
-
 void OnAttach(HMODULE hModule) {
 	// replace spaces with underscores, and add date to output folder name (if necessary)
 	GConfig::SetOutputFolderName(FormattedDate::GetFormattedDate());
+
+	GLogger::Open();
+	GLogger::Log("We are in OnAttach");
 
 	DisableThreadLibraryCalls(hModule);
 	if (!Generator::GenerateSDK())

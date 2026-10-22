@@ -11,19 +11,19 @@ GlobalsManager g_Globals{};
 
 // If you add a value to the EGlobalVar enum, make sure to update these accordingly
 const std::unordered_map<EGlobalVar, std::string> GlobalsManager::m_enumNames = {
-    {EGlobalVar::BuildDate, "BuildDate"},
-    {EGlobalVar::GPsyonixBuildID, "GPsyonixBuildID"},
-    {EGlobalVar::GMalloc, "GMalloc"},
-    {EGlobalVar::GNames, "GNames"},
-    {EGlobalVar::GObjects, "GObjects"},
+	{ EGlobalVar::BuildDate, "BuildDate" },
+	{ EGlobalVar::GPsyonixBuildID, "GPsyonixBuildID" },
+	{ EGlobalVar::GMalloc, "GMalloc" },
+	{ EGlobalVar::GNames, "GNames" },
+	{ EGlobalVar::GObjects, "GObjects" },
 };
 
 const std::unordered_map<EGlobalVar, std::string> GlobalsManager::m_enumTypes = {
-    {EGlobalVar::BuildDate, "char**"},
-    {EGlobalVar::GPsyonixBuildID, "wchar_t**"},
-    {EGlobalVar::GMalloc, "GMallocWrapper"},
-    {EGlobalVar::GNames, "class TArray<class FNameEntry*>*"},
-    {EGlobalVar::GObjects, "class TArray<class UObject*>*"},
+	{ EGlobalVar::BuildDate, "char**" },
+	{ EGlobalVar::GPsyonixBuildID, "wchar_t**" },
+	{ EGlobalVar::GMalloc, "GMallocWrapper" },
+	{ EGlobalVar::GNames, "class TArray<class FNameEntry*>*" },
+	{ EGlobalVar::GObjects, "class TArray<class UObject*>*" },
 };
 
 // =========================================================================================
@@ -34,17 +34,19 @@ std::unordered_map<EGlobalVar, uintptr_t> GlobalsManager::m_resolvedAddresses;
 // Only GNames and GObjects need to be valid for SDK generation to work
 // ... but you can also add validation functions for other globals here if you want
 std::unordered_map<EGlobalVar, std::function<bool(uintptr_t)>> GlobalsManager::m_validators = {
-    {EGlobalVar::GNames,
-        [](uintptr_t address) -> bool {
+	{ EGlobalVar::GNames,
+	    [](uintptr_t address) -> bool {
 	        if (address && !FName::Names()->empty() && (FName::Names()->capacity() > FName::Names()->size()))
 		        return true;
 	        return false;
-        }},
-    {EGlobalVar::GObjects, [](uintptr_t address) -> bool {
-	     if (address && !UObject::GObjObjects()->empty() && (UObject::GObjObjects()->capacity() > UObject::GObjObjects()->size()))
-		     return true;
-	     return false;
-     }}};
+	    } },
+	{ EGlobalVar::GObjects,
+	    [](uintptr_t address) -> bool {
+	        if (address && !UObject::GObjObjects()->empty() && (UObject::GObjObjects()->capacity() > UObject::GObjObjects()->size()))
+		        return true;
+	        return false;
+	    } }
+};
 
 bool GlobalsManager::initGlobals() {
 	if (!initPatterns())

@@ -2,6 +2,7 @@
 #include "Engine/Engine.hpp"
 #include "Engine/RocketLeague/Configuration.hpp"
 #include "Engine/RocketLeague/GameDefines.hpp"
+#include <mutex>
 
 namespace Printer {
 	static constexpr uint32_t MAX_FILL_LENGTH = 1024;
@@ -101,12 +102,15 @@ namespace Printer {
 		stream << std::format("# {} SDK ({}) {}\n", GConfig::GetGameNameLong(), GConfig::GetGameNameShort(), GConfig::GetGameVersion());
 
 		if (GConfig::addTimestampToHeader()) {
-			if (formattedTime.empty()) {
-				auto local    = std::chrono::zoned_time{std::chrono::current_zone(), std::chrono::system_clock::now()};
-				formattedTime = std::format("{:%m/%d/%Y %I:%M%p}", local);
-			}
+			// if (formattedTime.empty()) {
+			// 	auto local    = std::chrono::zoned_time{ std::chrono::current_zone(), std::chrono::system_clock::now() };
+			// 	formattedTime = std::format("{:%m/%d/%Y %I:%M%p}", local);
+			// }
 
-			stream << std::format("# Generated with {} {} on {}\n", GEngine::GetName(), GEngine::GetVersion(), formattedTime);
+			stream << std::format("# Generated with {} {} on {}\n",
+			    GEngine::GetName(),
+			    GEngine::GetVersion(),
+			    FormattedDate::GetFormattedLocalTime("%m/%d/%Y %I:%M%p"));
 		} else {
 			stream << std::format("# Generated with {} {}\n", GEngine::GetName(), GEngine::GetVersion());
 		}
@@ -188,3 +192,37 @@ namespace Printer {
 		stream << sStream.str();
 	}
 } // namespace Printer
+
+namespace FormattedDate {
+	auto GetFormattedDate() -> const std::string & { return GetFormattedLocalTime("%m-%d-%Y  %I_%M_%p"); }
+
+	auto GetFormattedLocalTime(std::string_view fmt) -> const std::string & {
+		static std::mutex                                   mtx;
+		static std::unordered_map<std::string, std::string> cache;
+
+		std::lock_guard<std::mutex> lock{ mtx };
+
+		std::string key{ fmt };
+		auto        it{ cache.find(key) };
+		if (it != cache.end())
+			return it->second;
+
+		std::time_t now{ std::time(nullptr) };
+		std::tm     local{};
+		localtime_s(&local, &now);
+
+		char buf[128];
+		std::strftime(buf, sizeof(buf), key.c_str(), &local);
+
+		return cache.emplace(std::move(key), buf).first->second;
+	}
+
+	std::string ReplaceSpacesWithUnderscores(const std::string &input) {
+		std::string result = input;
+		for (char &c : result) {
+			if (c == ' ')
+				c = '_';
+		}
+		return result;
+	}
+} // namespace FormattedDate

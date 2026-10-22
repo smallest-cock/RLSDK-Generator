@@ -266,8 +266,3 @@ namespace Generator {
 	bool AreGNamesValid();
 	bool AreGlobalsValid();
 } // namespace Generator
-
-namespace FormattedDate {
-	std::string GetFormattedDate();
-	std::string ReplaceSpacesWithUnderscores(const std::string &input);
-} // namespace FormattedDate
