@@ -1,37 +1,24 @@
 set(CMAKE_SYSTEM_NAME Windows)
 set(CMAKE_SYSTEM_PROCESSOR AMD64)
 
-if(NOT DEFINED MSVC_WINE_ROOT)
-    if(DEFINED ENV{MSVC_WINE_ROOT})
-        set(MSVC_WINE_ROOT "$ENV{MSVC_WINE_ROOT}")
+if(NOT DEFINED XWIN_ROOT)
+    if(DEFINED ENV{XWIN_ROOT})
+        set(XWIN_ROOT "$ENV{XWIN_ROOT}")
     else()
-        set(MSVC_WINE_ROOT "$ENV{HOME}/msvc")
+        set(XWIN_ROOT "$ENV{HOME}/.xwin")
     endif()
 endif()
 
-file(GLOB _msvc_versions LIST_DIRECTORIES true "${MSVC_WINE_ROOT}/vc/tools/msvc/*")
-if(NOT _msvc_versions)
-    message(FATAL_ERROR "No MSVC toolset found under ${MSVC_WINE_ROOT}/vc/tools/msvc/")
+if(NOT EXISTS "${XWIN_ROOT}/crt/include" OR NOT EXISTS "${XWIN_ROOT}/sdk/include")
+    message(FATAL_ERROR "No xwin sysroot found under ${XWIN_ROOT} (expected crt/ and sdk/ subdirs). Run: xwin --accept-license splat --output ${XWIN_ROOT}")
 endif()
-list(SORT _msvc_versions COMPARE NATURAL ORDER DESCENDING)
-list(GET _msvc_versions 0 _msvc_latest)
-get_filename_component(MSVC_TOOLSET_VERSION "${_msvc_latest}" NAME)
 
-file(GLOB _sdk_versions LIST_DIRECTORIES true "${MSVC_WINE_ROOT}/kits/10/include/*")
-if(NOT _sdk_versions)
-    message(FATAL_ERROR "No Windows SDK found under ${MSVC_WINE_ROOT}/kits/10/include/")
-endif()
-list(SORT _sdk_versions COMPARE NATURAL ORDER DESCENDING)
-list(GET _sdk_versions 0 _sdk_latest)
-get_filename_component(WINSDK_VERSION "${_sdk_latest}" NAME)
+message(STATUS "clang-cl toolchain: xwin sysroot ${XWIN_ROOT}")
 
-message(STATUS "clang-cl toolchain: MSVC ${MSVC_TOOLSET_VERSION}, SDK ${WINSDK_VERSION} (root: ${MSVC_WINE_ROOT})")
-
-set(_msvc_inc "${MSVC_WINE_ROOT}/vc/tools/msvc/${MSVC_TOOLSET_VERSION}/include")
-set(_msvc_lib "${MSVC_WINE_ROOT}/vc/tools/msvc/${MSVC_TOOLSET_VERSION}/lib/x64")
-set(_sdk_inc  "${MSVC_WINE_ROOT}/kits/10/include/${WINSDK_VERSION}")
-set(_sdk_lib  "${MSVC_WINE_ROOT}/kits/10/lib/${WINSDK_VERSION}")
-
+set(_msvc_inc "${XWIN_ROOT}/crt/include")
+set(_msvc_lib "${XWIN_ROOT}/crt/lib/x86_64")
+set(_sdk_inc  "${XWIN_ROOT}/sdk/include")
+set(_sdk_lib  "${XWIN_ROOT}/sdk/lib")
 
 # --- Fix known case-mismatched libs from the Windows SDK ---
 # Some SDK libs ship under inconsistent casing (e.g. ShLwApi.lib /
@@ -72,7 +59,7 @@ set(CMAKE_RC_FLAGS_INIT
 )
 
 set(_libpath_flags
-    "/libpath:\"${_msvc_lib}\" /libpath:\"${_sdk_lib}/ucrt/x64\" /libpath:\"${_sdk_lib}/um/x64\""
+    "/libpath:\"${_msvc_lib}\" /libpath:\"${_sdk_lib}/ucrt/x86_64\" /libpath:\"${_sdk_lib}/um/x86_64\""
 )
 set(CMAKE_EXE_LINKER_FLAGS_INIT    "${_libpath_flags}")
 set(CMAKE_SHARED_LINKER_FLAGS_INIT "${_libpath_flags}")
