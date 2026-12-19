@@ -929,6 +929,8 @@ public:
 	}
 };
 
+static_assert(sizeof(UObject) == 0x60, "Wrong UObject size");
+
 // Class Core.Field
 // 0x0008 (0x0034 - 0x003C)
 class UField : public UObject {

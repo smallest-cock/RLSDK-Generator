@@ -99,7 +99,7 @@ namespace Printer {
 
 		stream << "/*\n";
 		stream << "#############################################################################################\n";
-		stream << std::format("# {} SDK ({}) {}\n", GConfig::GetGameNameLong(), GConfig::GetGameNameShort(), GConfig::GetGameVersion());
+		stream << std::format("# {} SDK ({}) Season {}\n", GConfig::GetGameName(), GConfig::GetSdkName(), GConfig::GetGameSeason());
 
 		if (GConfig::addTimestampToHeader()) {
 			// if (formattedTime.empty()) {
@@ -115,15 +115,14 @@ namespace Printer {
 			stream << std::format("# Generated with {} {}\n", GEngine::GetName(), GEngine::GetVersion());
 		}
 
-		stream << "# ========================================================================================= #\n";
-		stream << std::format("# File: {}.{}\n", fileName, fileExtension);
-
 		if (GPsyonixBuildID && BuildDate) {
 			stream << "# ========================================================================================= #\n";
 			stream << std::format("# Psyonix Build ID: {}\n", FString(*GPsyonixBuildID).ToString());
 			stream << std::format("# Build Date: {}\n", *BuildDate);
 		}
 
+		stream << "# ========================================================================================= #\n";
+		stream << std::format("# File: {}.{}\n", fileName, fileExtension);
 		stream << "# ========================================================================================= #\n";
 		stream << std::format("# Credits: {}\n", GEngine::GetCredits());
 		stream << std::format("# Links: {}\n", GEngine::GetLinks());

@@ -68,7 +68,7 @@ class UObject *UObject::GetPackageObj() {
 	return uPackage;
 }
 
-class UClass *UObject::FindClass(const std::string &classFullName) {
+UClass *UObject::FindClass(const std::string &classFullName) {
 	static std::map<std::string, UClass *> classCache;
 
 	if (classCache.empty()) {
@@ -83,10 +83,8 @@ class UClass *UObject::FindClass(const std::string &classFullName) {
 		}
 	}
 
-	if (auto it = classCache.find(classFullName); it != classCache.end())
-		return it->second;
-	else
-		return nullptr;
+	auto it = classCache.find(classFullName);
+	return it != classCache.end() ? it->second : nullptr;
 }
 
 bool UObject::IsA(class UClass *uClass) {

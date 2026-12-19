@@ -22,6 +22,7 @@ enum EAlignment : int32_t { NONE = 0x1, X32BIT = 0x4, X64BIT = 0x8 };
 
 // Below are global variables for the generator, make changes in in the cpp file only!
 
+class UnrealObject;
 class GConfig {
 private: // Cosmetics
 	static uint32_t m_constantSpacing;
@@ -44,6 +45,8 @@ private:                                 // Generator Settings
 	static std::string m_pchName;        // custom addon
 	static std::string m_pchMacroName;   // custom addon
 	static bool        m_addConstIfdefs; // custom addon
+	static bool        m_dumpGNames;     // custom addon
+	static bool        m_dumpGObjects;   // custom addon
 
 	static bool                                m_useWindows;
 	static bool                                m_useConstants;
@@ -61,6 +64,8 @@ public:
 	static bool        addPchIfdefs() { return m_addPchIfdefs; } // custom addon
 	static std::string getPchIfdefs() { return std::format("#ifdef {}\n#include \"{}\"\n#endif\n\n", m_pchMacroName, m_pchName); }
 	static bool        addConstIfdefs() { return m_addConstIfdefs; } // custom addon
+	static bool        dumpGNames() { return m_dumpGNames; }         // custom addon
+	static bool        dumpGObjects() { return m_dumpGObjects; }     // custom addon
 
 	static bool                                      UsingWindows() { return m_useWindows; }
 	static bool                                      UsingConstants() { return m_useConstants; }
@@ -111,17 +116,17 @@ public:
 private:                                                           // Game Info
 	static bool                  m_addTimestampToHeader;           // custom addon
 	static bool                  m_addTimestampToOutputFolderName; // custom addon
-	static std::string           m_gameNameLong;
-	static std::string           m_gameNameShort;
-	static std::string           m_gameVersion;
-	static std::string           outputFolderName;      // custom addon
+	static std::string           m_gameName;
+	static std::string           m_sdkName;
+	static inline int32_t        m_gameSeason{ 420 };
+	static std::string           m_outputFolderName;    // custom addon
 	static std::filesystem::path m_outputPathParentDir; // custom addon
 	static std::filesystem::path m_outputPath;
 
 public:
-	static const std::string           &GetGameNameLong() { return m_gameNameLong; }
-	static const std::string           &GetGameNameShort() { return m_gameNameShort; }
-	static const std::string           &GetGameVersion() { return m_gameVersion; }
+	static const std::string           &GetGameName() { return m_gameName; }
+	static const std::string           &GetSdkName() { return m_sdkName; }
+	static int32_t                      GetGameSeason() { return m_gameSeason; } // custom addon
 	static const std::filesystem::path &GetOutputPath() { return m_outputPath; }
 	static bool                         addTimestampToHeader() { return m_addTimestampToHeader; }
 
@@ -130,20 +135,22 @@ public:
 		        (GetOutputPath().string().find("C:\\folder\\path\\where\\you\\want\\the\\SDK\\generated") != 0));
 	}
 
+	static void SetGameSeason();
+
 	static void SetOutputFolderName(const std::string &newFolderName) // custom addon
 	{
 		// add date if necessary
 		if (m_addTimestampToOutputFolderName)
-			outputFolderName += "__" + newFolderName;
+			m_outputFolderName += "__" + newFolderName;
 
 		// replace spaces with underscores
-		for (char &c : outputFolderName) {
+		for (char &c : m_outputFolderName) {
 			if (c == ' ')
 				c = '_';
 		}
 
 		// update output path
-		m_outputPath = m_outputPathParentDir / outputFolderName;
+		m_outputPath = m_outputPathParentDir / m_outputFolderName;
 	}
 
 public:

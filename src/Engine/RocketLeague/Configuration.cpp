@@ -8,12 +8,11 @@
 
 bool        GConfig::m_addTimestampToHeader           = true;
 bool        GConfig::m_addTimestampToOutputFolderName = true;
-std::string GConfig::m_gameNameLong                   = "Rocket League";
-std::string GConfig::m_gameNameShort                  = "RLSDK";
-std::string GConfig::m_gameVersion                    = "Season 25 (v2.80)"; // <-- update every game update
-std::string GConfig::outputFolderName                 = m_gameNameShort;
+std::string GConfig::m_gameName                       = "Rocket League";
+std::string GConfig::m_sdkName                        = "RLSDK";
 fs::path    GConfig::m_outputPathParentDir            = "C:\\folder\\path\\where\\you\\want\\the\\SDK\\generated";
-fs::path    GConfig::m_outputPath                     = m_outputPathParentDir / outputFolderName;
+std::string GConfig::m_outputFolderName               = m_sdkName;
+fs::path    GConfig::m_outputPath                     = m_outputPathParentDir / m_outputFolderName;
 
 // ###############################################################################################
 // ###########################    Globals (GNames, GObjects, etc.)    ############################
@@ -103,6 +102,8 @@ m_addPchIfdefs      - If set to true, conditional compilation directives (ifdefs
 m_pchName           - Name of the precompiled header to include in all .cpp files (if m_addPchIfdefs is true)
 m_pchMacroName      - Name of the define to be used in conditional compilation of pch includes
 m_addConstIfdefs    - If set to true, conditional compilation directives (ifdefs) will be used for CONST_... macro defines
+m_dumpGNames        - If set to true, will dump all FNameEntry instances in GNames to NameDump.txt
+m_dumpGObjects      - If set to true, will dump all UObject instances in GObjects to ObjectDump.txt
 
 m_useWindows        - If set to true this will auto include "Windows.h" in your sdk, along with renaming some windows functions that could conflict with windows macros.
 m_useConstants      - If you want to use objects internal integer for finding static classes and functions, note that these will change every time the game updates.
@@ -122,6 +123,8 @@ bool        GConfig::m_addPchIfdefs   = true;
 std::string GConfig::m_pchName        = "pch.h";
 std::string GConfig::m_pchMacroName   = "USE_PCH";
 bool        GConfig::m_addConstIfdefs = true;
+bool        GConfig::m_dumpGNames     = false;
+bool        GConfig::m_dumpGObjects   = false;
 
 bool        GConfig::m_useWindows        = true;
 bool        GConfig::m_useConstants      = false;

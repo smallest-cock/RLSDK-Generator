@@ -135,11 +135,8 @@ void UnrealObject::AssignName() {
 }
 
 bool UnrealObject::operator>(const UnrealObject &unrealObj) { return (Hash() > unrealObj.Hash()); }
-
 bool UnrealObject::operator<(const UnrealObject &unrealObj) { return (Hash() < unrealObj.Hash()); }
-
 bool UnrealObject::operator==(const UnrealObject &unrealObj) { return (Hash() == unrealObj.Hash()); }
-
 bool UnrealObject::operator!=(const UnrealObject &unrealObj) { return (Hash() != unrealObj.Hash()); }
 
 UnrealObject &UnrealObject::operator=(const UnrealObject &unrealObj) {
@@ -371,7 +368,6 @@ std::string UnrealProperty::GetType(bool bIgnoreEnum, bool bFunctionParam, bool 
 
 std::string UnrealProperty::GetTypeForClass() const { return GetType(false, false, false); }
 std::string UnrealProperty::GetTypeForStruct() const { return GetType(true, false, false); }
-
 std::string UnrealProperty::GetTypeForParameter(bool bIgnoreConst) const { return GetType(false, true, bIgnoreConst); }
 
 void UnrealProperty::Assign(class UProperty *uProperty) {
@@ -453,9 +449,63 @@ UnrealProperty &UnrealProperty::operator=(const UnrealProperty &unrealProp) {
 	return *this;
 }
 
+// #####################################################################################
+// ################################ UUIConfig_TA stub ##################################
+// #####################################################################################
+
+// UObject:     0x0060 (0x0000 - 0x0060)
+// UIConfig_TA: 0x0070 (0x0078 - 0x00E8)
+
+class UUIConfig_TA : public UObject {
+private:
+	uint8_t _paddingBefore[0x60];
+
+public:
+	int32_t CurrentActiveSeason; // offset: 0x00C0
+
+private:
+	uint8_t _paddingAfter[0x24];
+
+public:
+	static UClass *StaticClass() {
+		static UClass *uClsPtr{ nullptr };
+		if (!uClsPtr)
+			uClsPtr = UObject::FindClass("Class TAGame.UIConfig_TA");
+		return uClsPtr;
+	};
+};
+
+static_assert(offsetof(UUIConfig_TA, CurrentActiveSeason) == 0xC0, "UUIConfig_TA::CurrentActiveSeason offset is wrong");
+
+// #####################################################################################
+// #####################################################################################
+
+void GConfig::SetGameSeason() {
+	constexpr uint64_t RF_DefaultOrArchetypeFlags = (RF_ArchetypeObject | RF_ClassDefaultObject);
+
+	bool found{ false };
+	for (int32_t i{}; i < (UObject::GObjObjects()->size() - 1); ++i) {
+		UObject *uObj{ UObject::GObjObjects()->at(i) };
+		if (!uObj || (uObj->ObjectFlags & RF_DefaultOrArchetypeFlags) != 0)
+			continue;
+
+		if (uObj->Class->GetName() == "UIConfig_TA") {
+			found = true;
+			auto *uiConfig{ reinterpret_cast<UUIConfig_TA *>(uObj) };
+			m_gameSeason = uiConfig->CurrentActiveSeason;
+			GLogger::Log(std::format("Found CurrentActiveSeason: {} ({})", m_gameSeason, uObj->GetFullName()));
+		}
+	}
+
+	if (!found)
+		GLogger::Log("Didn't find UIConfig_TA in GObjects :(");
+}
+
 void GCache::Initialize() {
 	if (!m_packages.empty() || !Generator::AreGlobalsValid())
 		return;
+
+	GConfig::SetGameSeason(); // shouldn't go here but YOLO
 
 	for (int32_t i{}; i < (UObject::GObjObjects()->size() - 1); ++i) {
 		UObject *uObject = UObject::GObjObjects()->at(i);
@@ -591,7 +641,7 @@ void GCache::CacheCount(UnrealObject &unrealObj) {
 bool GLogger::Open() {
 #ifndef NO_LOGGING
 	if (!m_file.is_open() && GConfig::HasOutputPath()) {
-		std::filesystem::path fullDirectory = (GConfig::GetOutputPath() / GConfig::GetGameNameShort());
+		std::filesystem::path fullDirectory = (GConfig::GetOutputPath() / GConfig::GetSdkName());
 		std::filesystem::create_directory(GConfig::GetOutputPath());
 		std::filesystem::create_directory(fullDirectory);
 
@@ -3164,7 +3214,7 @@ namespace Generator {
 		if (!GConfig::UsingConstants())
 			return;
 
-		std::ofstream constantsFile(GConfig::GetOutputPath() / GConfig::GetGameNameShort() / "SdkConstants.hpp");
+		std::ofstream constantsFile(GConfig::GetOutputPath() / GConfig::GetSdkName() / "SdkConstants.hpp");
 		constantsFile << "#pragma once\n";
 
 		std::map<std::string, class UObject *> *constants = GCache::GetConstants();
@@ -3182,7 +3232,7 @@ namespace Generator {
 	}
 
 	void GenerateHeaders() {
-		std::ofstream headersFile(GConfig::GetOutputPath() / GConfig::GetGameNameShort() / "SdkHeaders.hpp");
+		std::ofstream headersFile(GConfig::GetOutputPath() / GConfig::GetSdkName() / "SdkHeaders.hpp");
 
 		Printer::Header(headersFile, "SdkHeaders", "hpp", false);
 		headersFile << "#pragma once\n";
@@ -3207,7 +3257,7 @@ namespace Generator {
 	}
 
 	void GenerateDefines() {
-		std::ofstream definesFile(GConfig::GetOutputPath() / GConfig::GetGameNameShort() / "GameDefines.hpp");
+		std::ofstream definesFile(GConfig::GetOutputPath() / GConfig::GetSdkName() / "GameDefines.hpp");
 		Printer::Header(definesFile, "GameDefines", "hpp", false);
 
 		definesFile << "#pragma once\n";
@@ -3291,7 +3341,7 @@ namespace Generator {
 		Printer::Footer(definesFile, false);
 		definesFile.close();
 
-		definesFile.open(GConfig::GetOutputPath() / GConfig::GetGameNameShort() / "GameDefines.cpp");
+		definesFile.open(GConfig::GetOutputPath() / GConfig::GetSdkName() / "GameDefines.cpp");
 		Printer::Header(definesFile, "GameDefines", "cpp", false);
 
 		if (GConfig::addPchIfdefs()) {
@@ -3375,7 +3425,7 @@ namespace Generator {
 
 		Utils::MessageboxInfoSeparateThread("Globals initialization has started...");
 
-		std::filesystem::path fullDirectory   = (GConfig::GetOutputPath() / GConfig::GetGameNameShort());
+		std::filesystem::path fullDirectory   = (GConfig::GetOutputPath() / GConfig::GetSdkName());
 		std::filesystem::path headerDirectory = (fullDirectory / "SDK_HEADERS");
 
 		std::filesystem::create_directory(GConfig::GetOutputPath());
@@ -3416,7 +3466,7 @@ namespace Generator {
 		GenerationTime::total = Printer::Precision(std::chrono::duration<float>(totalEndTime - totalStartTime).count(), 4);
 
 #ifndef NO_LOGGING
-		GLogger::Log(std::format("\n {} generated in {} seconds.", GConfig::GetGameNameShort(), GenerationTime::sdkGeneration));
+		GLogger::Log(std::format("\n {} generated in {} seconds.", GConfig::GetSdkName(), GenerationTime::sdkGeneration));
 		GLogger::Close();
 #endif
 
@@ -3512,7 +3562,7 @@ namespace Generator {
 			GLogger::Log("GMalloc: " + Printer::Hex(GMalloc));
 			GLogger::Log("GNames: " + Printer::Hex(GNames));
 			GLogger::Log("GObjects: " + Printer::Hex(GObjects));
-			GLogger::Log("\n" + GConfig::GetGameNameShort() + " objects cached in " + formattedTime + " seconds.");
+			GLogger::Log("\n" + GConfig::GetSdkName() + " objects cached in " + formattedTime + " seconds.");
 		}
 #endif
 
@@ -3537,7 +3587,7 @@ namespace Generator {
 		if (!Initialize(false) || !AreGlobalsValid())
 			return;
 
-		std::filesystem::path fullDirectory = (GConfig::GetOutputPath() / GConfig::GetGameNameShort());
+		std::filesystem::path fullDirectory = (GConfig::GetOutputPath() / GConfig::GetSdkName());
 		std::filesystem::create_directory(GConfig::GetOutputPath());
 		std::filesystem::create_directory(fullDirectory);
 		if (!std::filesystem::exists(fullDirectory))
@@ -3574,7 +3624,7 @@ namespace Generator {
 		if (!Initialize(false) || !AreGlobalsValid())
 			return;
 
-		std::filesystem::path fullDirectory = (GConfig::GetOutputPath() / GConfig::GetGameNameShort());
+		std::filesystem::path fullDirectory = (GConfig::GetOutputPath() / GConfig::GetSdkName());
 		std::filesystem::create_directory(GConfig::GetOutputPath());
 		std::filesystem::create_directory(fullDirectory);
 		if (!std::filesystem::exists(fullDirectory))
@@ -3690,7 +3740,7 @@ void OnAttach(HMODULE hModule) {
 	DisableThreadLibraryCalls(hModule);
 	if (!Generator::GenerateSDK())
 		return;
-	Generator::DumpInstances(true, true, GlobalsManager::m_dumpOffsets);
+	Generator::DumpInstances(GConfig::dumpGNames(), GConfig::dumpGObjects(), GlobalsManager::m_dumpOffsets);
 }
 
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserved) {
