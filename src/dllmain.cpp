@@ -494,6 +494,7 @@ void GConfig::SetGameSeason() {
 			auto *uiConfig{ reinterpret_cast<UUIConfig_TA *>(uObj) };
 			m_gameSeason = uiConfig->CurrentActiveSeason;
 			GLogger::Log(std::format("Found CurrentActiveSeason: {} ({})", m_gameSeason, uObj->GetFullName()));
+			break;
 		}
 	}
 
